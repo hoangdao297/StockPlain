@@ -1,0 +1,17 @@
+# Never let the build context put secrets or host-specific junk into an
+# image layer -- .env in particular, since COPY . . in the Dockerfile
+# would otherwise include it. See docs/06-containerization-deployment.md.
+.env
+.venv/
+__pycache__/
+*.pyc
+.git/
+.DS_Store
+
+# Regenerated fresh at build time (see the Dockerfile) -- no reason to
+# copy in whatever happens to exist on the host.
+glossary_embeddings.npy
+glossary_terms.json
+
+# Dev-only, not needed at runtime.
+docs/

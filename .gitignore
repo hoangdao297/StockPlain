@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+glossary_embeddings.npy
+glossary_terms.json
+.DS_Store

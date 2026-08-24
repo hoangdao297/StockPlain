@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stockwAItch</title>
+<style>
+  :root {
+    --ink: #1c2430;
+    --paper: #eef0ec;
+    --paper-raised: #f8f9f6;
+    --line: #c3c9bf;
+    --muted: #5b6560;
+    --accent: #2f6f5e;
+    --accent-soft: #dbe7e2;
+    --accent-ink: #1d4b3f;
+    --flag: #a13d3d;
+    --flag-soft: #f4e0df;
+    --notice: #8a6d1f;
+    --notice-soft: #f1e7cf;
+
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", "IBM Plex Mono", Consolas, monospace;
+    --serif: Charter, "Iowan Old Style", Georgia, "Times New Roman", serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e9ecea;
+      --paper: #14181a;
+      --paper-raised: #1b2022;
+      --line: #3a413d;
+      --muted: #9aa39c;
+      --accent: #4f9c85;
+      --accent-soft: #1f2f2a;
+      --accent-ink: #a7d9c8;
+      --flag: #d4685f;
+      --flag-soft: #2e1e1c;
+      --notice: #cdab5c;
+      --notice-soft: #2c260f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e9ecea;
+    --paper: #14181a;
+    --paper-raised: #1b2022;
+    --line: #3a413d;
+    --muted: #9aa39c;
+    --accent: #4f9c85;
+    --accent-soft: #1f2f2a;
+    --accent-ink: #a7d9c8;
+    --flag: #d4685f;
+    --flag-soft: #2e1e1c;
+    --notice: #cdab5c;
+    --notice-soft: #2c260f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 24px 90px;
+  }
+
+  header { margin-bottom: 34px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 2.3rem;
+    line-height: 1.1;
+    margin: 0 0 10px;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .dek {
+    color: var(--muted);
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  form {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 0;
+  }
+  textarea::placeholder { color: var(--muted); opacity: 0.85; }
+
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .hint button {
+    font: inherit;
+    color: var(--accent-ink);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  button.submit {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--paper-raised);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  button.submit:hover { opacity: 0.88; }
+  button.submit:active { transform: translateY(1px); }
+  button.submit:disabled { opacity: 0.55; cursor: default; }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: var(--paper-raised);
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  button.submit[data-loading="true"] .spinner { display: inline-block; }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #status { margin-top: 20px; }
+
+  .banner {
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 0.94rem;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .banner.error {
+    background: var(--flag-soft);
+    color: var(--flag);
+    border: 1px solid color-mix(in srgb, var(--flag) 35%, transparent);
+  }
+  .banner.notice {
+    background: var(--notice-soft);
+    color: var(--notice);
+    border: 1px solid color-mix(in srgb, var(--notice) 35%, transparent);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .banner.show { display: block; }
+
+  .empty {
+    color: var(--muted);
+    font-size: 0.98rem;
+    padding: 28px 4px;
+    display: none;
+  }
+  .empty.show { display: block; }
+
+  #results { display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 18px 20px;
+    opacity: 0;
+    transform: translateY(4px);
+    animation: rise 0.35s ease forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { opacity: 1; transform: none; animation: none; }
+  }
+  @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+
+  .card h3 {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+
+  .meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .summary { margin: 0; }
+
+  .terms {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+  .terms-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .term {
+    font-size: 0.9rem;
+    margin: 0 0 5px;
+    color: var(--muted);
+  }
+  .term b {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: 70px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">financial news, plainly stated</p>
+    <h1>stockwAItch</h1>
+    <p class="dek">Give it a ticker or paste an article. No predictions, no advice — just what happened, and what the jargon means.</p>
+  </header>
+
+  <form id="form">
+    <textarea id="query" placeholder="AAPL — or paste an article's text here…" autofocus></textarea>
+    <div class="form-footer">
+      <p class="hint">try <button type="button" data-example="AAPL">AAPL</button>, <button type="button" data-example="MSFT">MSFT</button>, or paste your own text</p>
+      <button class="submit" type="submit" id="submitBtn">
+        <span class="spinner"></span>
+        <span id="submitLabel">Summarize</span>
+      </button>
+    </div>
+  </form>
+
+  <div id="status">
+    <div class="banner error" id="errorBanner"></div>
+    <div class="banner notice" id="warnBanner"></div>
+    <p class="empty" id="emptyState">No recent, genuine news found for that query.</p>
+  </div>
+
+  <div id="results"></div>
+
+  <footer>stockwAItch · phase 3</footer>
+
+</div>
+
+<script>
+  const form = document.getElementById('form');
+  const queryEl = document.getElementById('query');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitLabel = document.getElementById('submitLabel');
+  const resultsEl = document.getElementById('results');
+  const errorBanner = document.getElementById('errorBanner');
+  const warnBanner = document.getElementById('warnBanner');
+  const emptyState = document.getElementById('emptyState');
+
+  document.querySelectorAll('[data-example]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      queryEl.value = btn.dataset.example;
+      queryEl.focus();
+    });
+  });
+
+  function resetStatus() {
+    errorBanner.classList.remove('show');
+    warnBanner.classList.remove('show');
+    emptyState.classList.remove('show');
+    resultsEl.innerHTML = '';
+  }
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    submitBtn.dataset.loading = loading ? 'true' : 'false';
+    submitLabel.textContent = loading ? 'Working…' : 'Summarize';
+  }
+
+  function showError(message) {
+    errorBanner.textContent = message;
+    errorBanner.classList.add('show');
+  }
+
+  function showWarnings(warnings) {
+    if (!warnings || !warnings.length) return;
+    warnBanner.textContent = warnings.map((w) => '· ' + w).join('\n');
+    warnBanner.style.whiteSpace = 'pre-line';
+    warnBanner.classList.add('show');
+  }
+
+  function renderCard(item) {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const h3 = document.createElement('h3');
+    h3.textContent = item.headline;
+    card.appendChild(h3);
+
+    const meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = item.source + ' · ' + item.date;
+    card.appendChild(meta);
+
+    const summary = document.createElement('p');
+    summary.className = 'summary';
+    summary.textContent = item.plain_summary;
+    card.appendChild(summary);
+
+    if (item.glossary && item.glossary.length) {
+      const terms = document.createElement('div');
+      terms.className = 'terms';
+
+      const label = document.createElement('p');
+      label.className = 'terms-label';
+      label.textContent = 'terms';
+      terms.appendChild(label);
+
+      item.glossary.forEach((g) => {
+        const p = document.createElement('p');
+        p.className = 'term';
+        const b = document.createElement('b');
+        b.textContent = g.term;
+        p.appendChild(b);
+        p.appendChild(document.createTextNode(' — ' + g.definition));
+        terms.appendChild(p);
+      });
+
+      card.appendChild(terms);
+    }
+
+    return card;
+  }
+
+  function renderResults(data) {
+    showWarnings(data.warnings);
+    if (!data.items || !data.items.length) {
+      emptyState.classList.add('show');
+      return;
+    }
+    data.items.forEach((item, i) => {
+      const card = renderCard(item);
+      card.style.animationDelay = (i * 0.05) + 's';
+      resultsEl.appendChild(card);
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const query = queryEl.value.trim();
+    if (!query) return;
+
+    resetStatus();
+    setLoading(true);
+
+    try {
+      const res = await fetch('/summarize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showError(data.error || 'Something went wrong.');
+      } else {
+        renderResults(data);
+      }
+    } catch (err) {
+      showError('Could not reach the server. Is it still running?');
+    } finally {
+      setLoading(false);
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Phase 1 — CLI engine
+anthropic>=0.40.0
+python-dotenv>=1.0.0
+
+# Phase 2 — RAG glossary
+numpy>=1.24.0
+sentence-transformers>=2.2.0
+
+# Phase 3 — FastAPI wrapper
+fastapi>=0.100.0
+uvicorn>=0.23.0
